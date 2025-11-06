@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TEK-Z | Certificate Verification</title>
+  <link rel="icon" href="assets/logo.png">
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#0f1a2e;
+      --text:#e6eefc;
+      --muted:#9fb3d1;
+      --brand:#1e6cff;
+      --accent:#00d4ff;
+      --danger:#ff4d4f;
+      --ok:#31c48d;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: radial-gradient(1200px 600px at 80% -10%, rgba(0,212,255,0.08), transparent 60%),
+                  radial-gradient(1200px 600px at 10% 110%, rgba(30,108,255,0.12), transparent 60%),
+                  var(--bg);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      color:var(--text);
+      display:flex; align-items:center; justify-content:center;
+      padding:24px;
+    }
+    .wrap{
+      width:100%; max-width: 880px;
+    }
+    header{
+      display:flex; align-items:center; gap:14px; margin-bottom:20px;
+    }
+    header img{width:44px;height:44px;border-radius:12px; background:#0b0b0b; padding:2px}
+    header .title{font-weight:700; letter-spacing:.4px; font-size:20px}
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)) , var(--card);
+      border:1px solid rgba(255,255,255,0.06);
+      border-radius:18px;
+      padding:24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.05);
+    }
+    h1{margin:0 0 6px;font-size:28px}
+    p.sub{margin:0 0 20px; color:var(--muted)}
+    .form{
+      display:flex; gap:12px; flex-wrap:wrap;
+    }
+    input[type="text"]{
+      flex:1 1 380px;
+      background:#0b1426;
+      border:1px solid rgba(255,255,255,0.08);
+      color:var(--text);
+      padding:14px 16px;
+      border-radius:12px;
+      outline: none;
+      font-size:16px;
+    }
+    input::placeholder{color:#7f94b5}
+    button{
+      background: linear-gradient(90deg, var(--brand), var(--accent));
+      border:none; color:white; padding:14px 18px; border-radius:12px; font-weight:700;
+      letter-spacing:.3px; cursor:pointer; font-size:16px;
+      box-shadow: 0 8px 22px rgba(30,108,255,.3);
+    }
+    .hint{margin-top:12px; color:var(--muted); font-size:13px}
+    footer{margin-top:18px; color:#7f94b5; font-size:12px; text-align:center}
+    .example{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; background:#0a1323;border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:2px 6px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <img src="assets/logo.png" alt="TEK-Z logo" onerror="this.style.display='none'">
+      <div class="title">TEK-Z | Official Certificate Verification</div>
+    </header>
+    <div class="card">
+      <h1>Verify a Certificate</h1>
+      <p class="sub">Enter the Certificate ID printed at the bottom of the certificate to view authenticity.</p>
+      <form class="form" onsubmit="go(event)">
+        <input id="cid" type="text" placeholder="e.g. TEK-Z1017-2025" autocomplete="off" autofocus>
+        <button type="submit">Verify</button>
+      </form>
+      <div class="hint">Tip: IDs look like <span class="example">TEK-Z1017-2025</span></div>
+    </div>
+    <footer>© <span id="y"></span> TEK-Z — All rights reserved.</footer>
+  </div>
+  <script>
+    document.getElementById('y').textContent = new Date().getFullYear();
+    function go(e){
+      e.preventDefault();
+      const v = (document.getElementById('cid').value || '').trim();
+      if(!v){ alert('Please enter a Certificate ID'); return; }
+      const id = encodeURIComponent(v);
+      location.href = 'verify.html?id=' + id;
+    }
+  </script>
+</body>
+</html>

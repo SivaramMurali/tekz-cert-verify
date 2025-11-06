@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TEK-Z | Verify Result</title>
+  <link rel="icon" href="assets/logo.png">
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#0f1a2e;
+      --text:#e6eefc;
+      --muted:#9fb3d1;
+      --brand:#1e6cff;
+      --accent:#00d4ff;
+      --danger:#ff4d4f;
+      --ok:#31c48d;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: radial-gradient(1200px 600px at 80% -10%, rgba(0,212,255,0.08), transparent 60%),
+                  radial-gradient(1200px 600px at 10% 110%, rgba(30,108,255,0.12), transparent 60%),
+                  var(--bg);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans";
+      color:var(--text);
+      display:flex; align-items:center; justify-content:center;
+      padding:24px;
+    }
+    .wrap{ width:100%; max-width:880px; }
+    header{ display:flex; align-items:center; gap:14px; margin-bottom:20px; }
+    header img{ width:44px;height:44px;border-radius:12px; background:#0b0b0b; padding:2px}
+    header .title{font-weight:700; letter-spacing:.4px; font-size:20px}
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)) , var(--card);
+      border:1px solid rgba(255,255,255,0.06);
+      border-radius:18px;
+      padding:24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.05);
+    }
+    h1{margin:0 0 6px;font-size:28px}
+    p.sub{margin:0 16px 20px 0; color:var(--muted)}
+    .status{display:inline-block; padding:6px 10px; border-radius:999px; font-weight:700; letter-spacing:.3px; font-size:13px}
+    .ok{ background: rgba(49,196,141,.15); border:1px solid rgba(49,196,141,.4); color:#aef0d3 }
+    .bad{ background: rgba(255,77,79,.15); border:1px solid rgba(255,77,79,.4); color:#ffb3b4 }
+    .grid{ display:grid; grid-template-columns: 1fr 1fr; gap:14px; margin-top:14px }
+    .row{ background:#0a1323; border:1px solid rgba(255,255,255,.06); border-radius:12px; padding:14px }
+    .k{ color:#7f94b5; font-size:12px; letter-spacing:.3px; text-transform:uppercase }
+    .v{ font-weight:700; margin-top:2px }
+    .actions{ margin-top:16px; display:flex; gap:10px; flex-wrap:wrap }
+    a.btn{ text-decoration:none; background: linear-gradient(90deg, var(--brand), var(--accent)); color:white; padding:12px 14px; border-radius:12px; font-weight:700; box-shadow: 0 8px 22px rgba(30,108,255,.3) }
+    .help{ color:var(--muted); font-size:13px; margin-top:10px }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <img src="assets/logo.png" alt="TEK-Z logo" onerror="this.style.display='none'">
+      <div class="title">TEK-Z | Verification Result</div>
+    </header>
+
+    <div id="container" class="card">
+      <h1>Verifying…</h1>
+      <p class="sub">Checking certificate authenticity against TEK-Z records.</p>
+    </div>
+    <div class="help">Wrong ID? <a href="index.html">Go back</a> and try again.</div>
+  </div>
+
+<script>
+(async function(){
+  const params = new URLSearchParams(location.search);
+  const id = (params.get('id') || '').trim();
+  const box = document.getElementById('container');
+
+  if(!id){
+    box.innerHTML = '<h1>Certificate ID missing</h1><p class="sub">Append <code>?id=&lt;YOUR-ID&gt;</code> to the URL or use the Verify page.</p>';
+    return;
+  }
+
+  let data = [];
+  try{
+    const res = await fetch('certificates.json?v=' + Date.now());
+    data = await res.json();
+  }catch(e){
+    box.innerHTML = '<h1>System Error</h1><p class="sub">Could not load certificate records. Please try again later.</p>';
+    return;
+  }
+
+  const rec = data.find(r => (r.id || '').toLowerCase() === id.toLowerCase());
+
+  if(!rec){
+    box.innerHTML = `
+      <h1>Status: <span class="status bad">Invalid</span></h1>
+      <p class="sub">This certificate is Invalid.</p>
+      <div class="grid">
+        <div class="row"><div class="k">Queried Certificate ID</div><div class="v">${id}</div></div>
+        <div class="row"><div class="k">Issued By</div><div class="v">TEK-Z</div></div>
+      </div>
+    `;
+    return;
+  }
+
+  box.innerHTML = `
+    <h1>Status: <span class="status ok">Valid</span></h1>
+    <p class="sub">This record matches an authentic certificate issued by TEK-Z.</p>
+    <div class="grid">
+      <div class="row"><div class="k">Certificate ID</div><div class="v">${rec.id}</div></div>
+      <div class="row"><div class="k">Student Name</div><div class="v">${rec.name}</div></div>
+      <div class="row"><div class="k">Course Name</div><div class="v">${rec.course}</div></div>
+      <div class="row"><div class="k">Completion Date</div><div class="v">${rec.date}</div></div>
+      <div class="row"><div class="k">Issued By</div><div class="v">${rec.issued_by}</div></div>
+      <div class="row"><div class="k">Certificate Type</div><div class="v">${rec.type}</div></div>
+    </div>
+    <div class="actions">
+      <a class="btn" href="index.html">Verify another ID</a>
+    </div>
+  `;
+})();
+</script>
+</body>
+</html>
